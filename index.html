@@ -54,6 +54,8 @@
       top: 0;
       z-index: 100;
       backdrop-filter: blur(8px);
+      flex-wrap: wrap;
+      gap: 1rem;
     }
 
     .brand {
@@ -182,7 +184,7 @@
       flex-wrap: wrap;
     }
 
-    select, input[type="text"], input[type="date"] {
+    select, input[type="text"], input[type="date"], input[type="number"] {
       background: var(--bg-primary);
       border: 1px solid var(--border-color);
       color: var(--text-main);
@@ -221,6 +223,11 @@
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-emerald:hover {
+      opacity: 0.9;
     }
 
     /* KPI Grid */
@@ -286,6 +293,7 @@
       cursor: pointer;
       transition: all 0.2s;
       text-align: left;
+      color: var(--text-main);
     }
 
     .tier-card:hover {
@@ -343,7 +351,7 @@
       gap: 1rem;
     }
 
-    /* Visual Bar Chart (Pure CSS/HTML) */
+    /* Visual Bar Chart */
     .bar-chart {
       display: flex;
       flex-direction: column;
@@ -353,7 +361,7 @@
 
     .bar-row {
       display: grid;
-      grid-template-columns: 220px 1fr 95px;
+      grid-template-columns: 240px 1fr 95px;
       align-items: center;
       gap: 1rem;
       font-size: 0.88rem;
@@ -375,6 +383,10 @@
     }
 
     /* Table Styling */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -399,6 +411,26 @@
       background: rgba(255, 255, 255, 0.02);
     }
 
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status-verified {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
     /* Upload Zone */
     .upload-grid {
       display: grid;
@@ -409,6 +441,7 @@
     @media (max-width: 900px) {
       .upload-grid { grid-template-columns: 1fr; }
       .bar-row { grid-template-columns: 1fr; gap: 0.35rem; }
+      .form-grid { grid-template-columns: 1fr !important; }
     }
 
     .dropzone {
@@ -440,3 +473,515 @@
     }
 
     .form-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .insight-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+    }
+
+    .insight-box h4 {
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .insight-box p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      background: var(--bg-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="top-ribbon"></div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">GU</div>
+      <div class="brand-title">
+        <h1>GUIPDH — Rwanda &amp; Africa HLIS</h1>
+        <span>Global Universities Insight &amp; Performance Data Hub</span>
+      </div>
+    </div>
+
+    <nav>
+      <button class="nav-btn active" onclick="switchSection('dashboard', this)">Executive Analytics</button>
+      <button class="nav-btn" onclick="switchSection('benchmark', this)">Benchmark Registry</button>
+      <button class="nav-btn" onclick="switchSection('submission', this)">Institutional Submission</button>
+    </nav>
+
+    <div class="sovereignty-badge">
+      <span>●</span> Data Sovereignty &amp; Governance Active
+    </div>
+  </header>
+
+  <main>
+    <!-- SECTION 1: EXECUTIVE ANALYTICS -->
+    <section id="dashboard" class="section active">
+      <div class="hero-banner">
+        <div>
+          <h2>Higher Learning Institutions (HLIs) Performance Benchmark</h2>
+          <p>
+            Harmonized institutional intelligence tracking research output, STEM capacity, doctoral ratios,
+            and graduate employability across Rwanda and Pan-African peer universities.
+          </p>
+        </div>
+        <div class="filter-bar">
+          <select id="regionFilter" onchange="updateDashboard()">
+            <option value="ALL">All Regions (Rwanda &amp; Africa)</option>
+            <option value="Rwanda">Rwanda National HLIs</option>
+            <option value="East Africa">East African Community (EAC)</option>
+            <option value="Pan-Africa">Pan-African Peers</option>
+          </select>
+          <select id="yearFilter" onchange="updateDashboard()">
+            <option value="2026">Academic Year 2025/2026</option>
+            <option value="2025">Academic Year 2024/2025</option>
+          </select>
+          <button class="btn-primary" onclick="exportSummary()">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Composite HLIS Index</div>
+          <div class="kpi-value" id="kpiIndex">78.4</div>
+          <div class="kpi-meta">
+            <span>+4.2% vs prior cycle</span>
+            <span class="ip-tag">Normalized 0–100</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">PhD Faculty Ratio</div>
+          <div class="kpi-value" id="kpiPhd">41.8%</div>
+          <div class="kpi-meta">
+            <span>Target: 50.0% by 2029</span>
+            <span class="ip-tag">Capacity KPI</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Indexed Publications / Faculty</div>
+          <div class="kpi-value" id="kpiPubs">1.64</div>
+          <div class="kpi-meta">
+            <span>Scopus &amp; WoS Verified</span>
+            <span class="ip-tag">Research IP</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">6-Month Graduate Employability</div>
+          <div class="kpi-value" id="kpiEmp">82.6%</div>
+          <div class="kpi-meta">
+            <span>Tracer Survey Verified</span>
+            <span class="ip-tag">Outcome KPI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Tier Analytical Framework Selector -->
+      <div class="analytics-tabs">
+        <button class="tier-card active" onclick="selectTier('descriptive', this)">
+          <span class="tier-badge tier-1">Tier 1 · Descriptive</span>
+          <h3>Deep Descriptive</h3>
+          <p>Current institutional baselines, enrollment shares, and composite scores.</p>
+        </button>
+        <button class="tier-card" onclick="selectTier('diagnostic', this)">
+          <span class="tier-badge tier-2">Tier 2 · Diagnostic</span>
+          <h3>Diagnostic Drivers</h3>
+          <p>Root-cause variance analysis across funding, PhD density, and lab ratios.</p>
+        </button>
+        <button class="tier-card" onclick="selectTier('predictive', this)">
+          <span class="tier-badge tier-3">Tier 3 · Predictive</span>
+          <h3>Predictive Trajectory</h3>
+          <p>2027–2030 growth projections for research output and doctoral completion.</p>
+        </button>
+        <button class="tier-card" onclick="selectTier('prescriptive', this)">
+          <span class="tier-badge tier-4">Tier 4 · Prescriptive</span>
+          <h3>Prescriptive Actions</h3>
+          <p>Targeted policy interventions and resource allocation recommendations.</p>
+        </button>
+      </div>
+
+      <!-- Dynamic 4-Tier Analytical Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 id="tierTitle">Tier 1: Deep Descriptive Benchmark</h3>
+            <span id="tierSubtitle" style="font-size: 0.85rem; color: var(--text-muted);">
+              Comparative composite performance scores across selected institutions
+            </span>
+          </div>
+          <span class="ip-tag" id="tierBadgeTag">Descriptive Baseline</span>
+        </div>
+
+        <div id="tierContent"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: BENCHMARK REGISTRY -->
+    <section id="benchmark" class="section">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Institutional Benchmark Registry</h3>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">
+              Standardized institutional metrics across Rwanda and African partner universities
+            </span>
+          </div>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search institution or country..."
+            onkeyup="renderRegistryTable()"
+          />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Institution</th>
+                <th>Country / Region</th>
+                <th>PhD Faculty %</th>
+                <th>Pubs / Faculty</th>
+                <th>Employability</th>
+                <th>Composite Score</th>
+                <th>Verification</th>
+              </tr>
+            </thead>
+            <tbody id="registryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INSTITUTIONAL SUBMISSION -->
+    <section id="submission" class="section">
+      <div class="upload-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>Institutional Data Submission</h3>
+              <span style="font-size: 0.85rem; color: var(--text-muted);">
+                Submit audited institutional indicators to the benchmark hub
+              </span>
+            </div>
+          </div>
+
+          <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+            <p style="font-weight: 600; margin-bottom: 0.3rem;">Drop CSV / XLSX Statistical Return Here</p>
+            <span id="fileNameDisplay" style="font-size: 0.82rem; color: var(--text-muted);">
+              Supports standardized HEC / Inter-University Council templates (Max 25MB)
+            </span>
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display: none;" onchange="handleFileSelect(this)" />
+          </div>
+
+          <form onsubmit="submitInstitution(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Institution Name</label>
+                <input type="text" id="instName" placeholder="e.g., University of Rwanda" required />
+              </div>
+              <div class="form-group">
+                <label>Region</label>
+                <select id="instRegion">
+                  <option value="Rwanda">Rwanda</option>
+                  <option value="East Africa">East Africa</option>
+                  <option value="Pan-Africa">Pan-Africa</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>PhD Faculty Ratio (%)</label>
+                <input type="number" step="0.1" min="0" max="100" id="instPhd" placeholder="45.0" required />
+              </div>
+              <div class="form-group">
+                <label>Indexed Pubs / Faculty</label>
+                <input type="number" step="0.01" min="0" id="instPubs" placeholder="1.85" required />
+              </div>
+              <div class="form-group">
+                <label>Graduate Employability (%)</label>
+                <input type="number" step="0.1" min="0" max="100" id="instEmp" placeholder="84.0" required />
+              </div>
+              <div class="form-group">
+                <label>Reporting Date</label>
+                <input type="date" id="instDate" required />
+              </div>
+            </div>
+            <button type="submit" class="btn-emerald">Validate &amp; Append to Registry</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>Data Governance &amp; Validation Rules</h3>
+              <span style="font-size: 0.85rem; color: var(--text-muted);">
+                Quality assurance standards enforced prior to public benchmarking
+              </span>
+            </div>
+          </div>
+
+          <div class="insight-grid" style="grid-template-columns: 1fr;">
+            <div class="insight-box">
+              <h4>1. Canonical Definition Alignment</h4>
+              <p>All full-time equivalent (FTE) academic staff counts must exclude adjunct staff with under 25% teaching load.</p>
+            </div>
+            <div class="insight-box" style="border-left-color: var(--accent-emerald);">
+              <h4>2. Bibliometric Verification</h4>
+              <p>Publications per faculty are cross-checked against Scopus and Web of Science institutional affiliation IDs.</p>
+            </div>
+            <div class="insight-box" style="border-left-color: var(--accent-amber);">
+              <h4>3. Role-Based Access &amp; Privacy</h4>
+              <p>Raw unit-level staff and student records remain encrypted at the institutional node; only aggregated KPIs publish here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    GUIPDH — Global Universities Insight &amp; Performance Data Hub · Rwanda &amp; Pan-African Higher Education Analytics
+  </footer>
+
+  <script>
+    const institutions = [
+      { name: "University of Rwanda (UR)", region: "Rwanda", phd: 44.2, pubs: 1.78, emp: 83.5, score: 81.2, status: "Verified" },
+      { name: "Carnegie Mellon University Africa", region: "Rwanda", phd: 89.0, pubs: 3.10, emp: 94.2, score: 91.8, status: "Verified" },
+      { name: "African Leadership University (ALU)", region: "Rwanda", phd: 38.5, pubs: 1.12, emp: 86.0, score: 75.4, status: "Verified" },
+      { name: "Makerere University", region: "East Africa", phd: 56.4, pubs: 2.15, emp: 81.0, score: 83.6, status: "Verified" },
+      { name: "University of Nairobi", region: "East Africa", phd: 58.1, pubs: 2.08, emp: 80.4, score: 82.9, status: "Verified" },
+      { name: "University of Cape Town (UCT)", region: "Pan-Africa", phd: 74.5, pubs: 3.45, emp: 89.7, score: 92.4, status: "Verified" },
+      { name: "University of Ghana", region: "Pan-Africa", phd: 61.2, pubs: 1.96, emp: 79.8, score: 80.5, status: "Verified" }
+    ];
+
+    let currentTier = "descriptive";
+
+    function switchSection(sectionId, btn) {
+      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(sectionId).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function getFilteredData() {
+      const region = document.getElementById("regionFilter").value;
+      const yearFactor = document.getElementById("yearFilter").value === "2025" ? 0.96 : 1.0;
+
+      return institutions
+        .filter(item => region === "ALL" || item.region === region)
+        .map(item => ({
+          ...item,
+          phd: +(item.phd * yearFactor).toFixed(1),
+          pubs: +(item.pubs * yearFactor).toFixed(2),
+          emp: +(item.emp * yearFactor).toFixed(1),
+          score: +(item.score * yearFactor).toFixed(1)
+        }));
+    }
+
+    function updateDashboard() {
+      const data = getFilteredData();
+      if (!data.length) return;
+
+      const avg = (key) => (data.reduce((sum, d) => sum + d[key], 0) / data.length);
+
+      document.getElementById("kpiIndex").textContent = avg("score").toFixed(1);
+      document.getElementById("kpiPhd").textContent = avg("phd").toFixed(1) + "%";
+      document.getElementById("kpiPubs").textContent = avg("pubs").toFixed(2);
+      document.getElementById("kpiEmp").textContent = avg("emp").toFixed(1) + "%";
+
+      renderTierContent(data);
+    }
+
+    function selectTier(tier, cardEl) {
+      currentTier = tier;
+      document.querySelectorAll(".tier-card").forEach(c => c.classList.remove("active"));
+      cardEl.classList.add("active");
+      updateDashboard();
+    }
+
+    function renderTierContent(data) {
+      const titleEl = document.getElementById("tierTitle");
+      const subEl = document.getElementById("tierSubtitle");
+      const tagEl = document.getElementById("tierBadgeTag");
+      const container = document.getElementById("tierContent");
+
+      if (currentTier === "descriptive") {
+        titleEl.textContent = "Tier 1: Deep Descriptive Benchmark";
+        subEl.textContent = "Comparative composite performance scores across selected institutions";
+        tagEl.textContent = "Descriptive Baseline";
+
+        const barsHtml = data
+          .sort((a, b) => b.score - a.score)
+          .map(d => `
+            <div class="bar-row">
+              <div><strong>${d.name}</strong><br><span style="font-size:0.76rem;color:var(--text-muted);">${d.region}</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.min(d.score, 100)}%"></div></div>
+              <div style="text-align:right;font-weight:700;">${d.score} / 100</div>
+            </div>
+          `).join("");
+
+        container.innerHTML = `<div class="bar-chart">${barsHtml}</div>`;
+      } else if (currentTier === "diagnostic") {
+        titleEl.textContent = "Tier 2: Diagnostic Variance & Root-Cause Drivers";
+        subEl.textContent = "Key structural determinants explaining score dispersion across HLIs";
+        tagEl.textContent = "Diagnostic Correlation";
+
+        container.innerHTML = `
+          <div class="insight-grid">
+            <div class="insight-box">
+              <h4>PhD Density → Research Output (r = 0.88)</h4>
+              <p>Institutions exceeding 55% PhD-qualified faculty generate 1.9x higher indexed publications per capita.</p>
+            </div>
+            <div class="insight-box" style="border-left-color: var(--accent-amber);">
+              <h4>Teaching Load Bottleneck</h4>
+              <p>High undergraduate-to-faculty ratios (&gt;28:1) account for 42% of variance in delayed grant submissions.</p>
+            </div>
+            <div class="insight-box" style="border-left-color: var(--accent-emerald);">
+              <h4>Industry Co-Supervision Impact</h4>
+              <p>STEM programs with structured industry capstone tracks record +9.4 percentage points higher 6-month employability.</p>
+            </div>
+          </div>
+        `;
+      } else if (currentTier === "predictive") {
+        titleEl.textContent = "Tier 3: Predictive 2027–2030 Trajectory";
+        subEl.textContent = "Projected composite index growth under current doctoral pipeline & R&D investment rates";
+        tagEl.textContent = "Predictive Forecast";
+
+        container.innerHTML = `
+          <div class="insight-grid">
+            <div class="insight-box" style="border-left-color: var(--accent-purple);">
+              <h4>2028 Baseline Projection: +5.8 Points</h4>
+              <p>At current PhD completion velocity, Rwanda National HLIs are projected to reach 48.5% PhD faculty share by 2028.</p>
+            </div>
+            <div class="insight-box" style="border-left-color: var(--accent-blue);">
+              <h4>Accelerated R&amp;D Scenario: +11.2 Points</h4>
+              <p>Increasing competitive national research grants by 20% lifts projected publications per faculty from 1.78 to 2.35.</p>
+            </div>
+          </div>
+        `;
+      } else if (currentTier === "prescriptive") {
+        titleEl.textContent = "Tier 4: Prescriptive Policy & Resource Interventions";
+        subEl.textContent = "Prioritized actions ranked by expected ROI on composite institutional score";
+        tagEl.textContent = "Prescriptive Strategy";
+
+        container.innerHTML = `
+          <div class="insight-grid">
+            <div class="insight-box" style="border-left-color: var(--accent-emerald);">
+              <h4>1. Joint PhD Supervision Consortia</h4>
+              <p>Pair emerging departments with high-output regional hubs to co-supervise doctoral candidates and share lab infrastructure.</p>
+            </div>
+            <div class="insight-box" style="border-left-color: var(--accent-blue);">
+              <h4>2. Protected Research Time Allocation</h4>
+              <p>Mandate a 30% teaching-load reduction for principal investigators securing external peer-reviewed funding.</p>
+            </div>
+            <div class="insight-box" style="border-left-color: var(--accent-amber);">
+              <h4>3. Automated Tracer &amp; Curriculum Feedback Loop</h4>
+              <p>Link annual employer skill-gap surveys directly to biennial curriculum review boards across STEM and TVET pathways.</p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderRegistryTable() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const tbody = document.getElementById("registryBody");
+
+      const rows = institutions
+        .filter(i => i.name.toLowerCase().includes(query) || i.region.toLowerCase().includes(query))
+        .map(i => `
+          <tr>
+            <td><strong>${i.name}</strong></td>
+            <td>${i.region}</td>
+            <td>${i.phd}%</td>
+            <td>${i.pubs}</td>
+            <td>${i.emp}%</td>
+            <td><strong>${i.score}</strong></td>
+            <td>
+              <span class="status-pill ${i.status === 'Verified' ? 'status-verified' : 'status-pending'}">
+                ${i.status}
+              </span>
+            </td>
+          </tr>
+        `).join("");
+
+      tbody.innerHTML = rows;
+    }
+
+    function handleFileSelect(input) {
+      if (input.files && input.files[0]) {
+        document.getElementById("fileNameDisplay").textContent = "Selected file: " + input.files[0].name;
+      }
+    }
+
+    function submitInstitution(e) {
+      e.preventDefault();
+      const name = document.getElementById("instName").value.trim();
+      const region = document.getElementById("instRegion").value;
+      const phd = parseFloat(document.getElementById("instPhd").value);
+      const pubs = parseFloat(document.getElementById("instPubs").value);
+      const emp = parseFloat(document.getElementById("instEmp").value);
+
+      const score = +((phd * 0.35) + (Math.min(pubs * 25, 100) * 0.35) + (emp * 0.30)).toFixed(1);
+
+      institutions.unshift({
+        name,
+        region,
+        phd,
+        pubs,
+        emp,
+        score,
+        status: "Pending Audit"
+      });
+
+      e.target.reset();
+      updateDashboard();
+      renderRegistryTable();
+      alert(name + " added to the benchmark registry (Score: " + score + ").");
+    }
+
+    function exportSummary() {
+      const data = getFilteredData();
+      const headers = ["Institution", "Region", "PhD_Ratio_Pct", "Pubs_Per_Faculty", "Employability_Pct", "Composite_Score"];
+      const csvRows = [
+        headers.join(","),
+        ...data.map(d => [`"${d.name}"`, `"${d.region}"`, d.phd, d.pubs, d.emp, d.score].join(","))
+      ];
+
+      const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "GUIPDH_HLIS_Benchmark.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Initialize on load
+    updateDashboard();
+    renderRegistryTable();
+  </script>
+</body>
+</html>
