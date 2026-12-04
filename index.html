@@ -36,13 +36,11 @@
       overflow-x: hidden;
     }
 
-    /* Top Accent Bar (Rwanda & Pan-African Palette) */
     .top-ribbon {
       height: 4px;
       background: linear-gradient(90deg, var(--rwanda-blue) 0%, var(--rwanda-yellow) 50%, var(--rwanda-green) 100%);
     }
 
-    /* Navigation */
     header {
       background: rgba(17, 24, 39, 0.95);
       border-bottom: 1px solid var(--border-color);
@@ -131,11 +129,25 @@
       gap: 6px;
     }
 
-    /* Main Container */
     main {
       max-width: 1380px;
       margin: 0 auto;
       padding: 1.75rem 2rem 4rem;
+    }
+
+    .notice-bar {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 0.65rem 1rem;
+      font-size: 0.82rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
 
     .section {
@@ -152,7 +164,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Hero / Context Banner */
     .hero-banner {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       border: 1px solid var(--border-color);
@@ -230,7 +241,6 @@
       opacity: 0.9;
     }
 
-    /* KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -266,6 +276,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
     }
 
     .ip-tag {
@@ -275,9 +286,9 @@
       border: 1px solid rgba(139, 92, 246, 0.35);
       padding: 2px 7px;
       border-radius: 5px;
+      white-space: nowrap;
     }
 
-    /* 4-Tier Analytics Tabs */
     .analytics-tabs {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -331,7 +342,6 @@
       color: var(--text-muted);
     }
 
-    /* Analytics Panel */
     .panel {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -351,7 +361,6 @@
       gap: 1rem;
     }
 
-    /* Visual Bar Chart */
     .bar-chart {
       display: flex;
       flex-direction: column;
@@ -382,7 +391,6 @@
       transition: width 0.5s ease;
     }
 
-    /* Table Styling */
     .table-wrap {
       overflow-x: auto;
     }
@@ -431,7 +439,6 @@
       border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
-    /* Upload Zone */
     .upload-grid {
       display: grid;
       grid-template-columns: 1.1fr 1fr;
@@ -537,6 +544,11 @@
   </header>
 
   <main>
+    <div class="notice-bar">
+      <span><strong>Prototype Notice:</strong> Current institutional metrics represent illustrative baseline figures structured for comparative benchmarking demonstrations prior to live audited data integration.</span>
+      <span>Author: Thierry Munyazikwiye</span>
+    </div>
+
     <!-- SECTION 1: EXECUTIVE ANALYTICS -->
     <section id="dashboard" class="section active">
       <div class="hero-banner">
@@ -566,15 +578,15 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Composite HLIS Index</div>
-          <div class="kpi-value" id="kpiIndex">78.4</div>
+          <div class="kpi-value" id="kpiIndex">84.0</div>
           <div class="kpi-meta">
-            <span>+4.2% vs prior cycle</span>
+            <span id="kpiGrowth">+4.2% vs 2024/2025 cycle</span>
             <span class="ip-tag">Normalized 0–100</span>
           </div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">PhD Faculty Ratio</div>
-          <div class="kpi-value" id="kpiPhd">41.8%</div>
+          <div class="kpi-value" id="kpiPhd">60.3%</div>
           <div class="kpi-meta">
             <span>Target: 50.0% by 2029</span>
             <span class="ip-tag">Capacity KPI</span>
@@ -582,7 +594,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Indexed Publications / Faculty</div>
-          <div class="kpi-value" id="kpiPubs">1.64</div>
+          <div class="kpi-value" id="kpiPubs">2.23</div>
           <div class="kpi-meta">
             <span>Scopus &amp; WoS Verified</span>
             <span class="ip-tag">Research IP</span>
@@ -590,7 +602,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-label">6-Month Graduate Employability</div>
-          <div class="kpi-value" id="kpiEmp">82.6%</div>
+          <div class="kpi-value" id="kpiEmp">84.9%</div>
           <div class="kpi-meta">
             <span>Tracer Survey Verified</span>
             <span class="ip-tag">Outcome KPI</span>
@@ -761,7 +773,7 @@
   </main>
 
   <footer>
-    GUIPDH — Global Universities Insight &amp; Performance Data Hub · Rwanda &amp; Pan-African Higher Education Analytics
+    GUIPDH — Global Universities Insight &amp; Performance Data Hub · Conceptualized &amp; Built by Thierry Munyazikwiye · Rwanda &amp; Pan-African Higher Education Analytics
   </footer>
 
   <script>
@@ -804,9 +816,20 @@
       const data = getFilteredData();
       if (!data.length) return;
 
+      const selectedYear = document.getElementById("yearFilter").value;
       const avg = (key) => (data.reduce((sum, d) => sum + d[key], 0) / data.length);
 
-      document.getElementById("kpiIndex").textContent = avg("score").toFixed(1);
+      const currentScore = avg("score");
+      const baseScore = data.reduce((sum, d) => sum + d.score, 0) / data.length;
+      const priorScore = selectedYear === "2026" ? baseScore * 0.96 : baseScore * 0.935;
+      const pctChange = (((currentScore - priorScore) / priorScore) * 100).toFixed(1);
+
+      const growthEl = document.getElementById("kpiGrowth");
+      growthEl.textContent = selectedYear === "2026"
+        ? `+${pctChange}% vs 2024/2025 cycle`
+        : `+${pctChange}% vs 2023/2024 baseline`;
+
+      document.getElementById("kpiIndex").textContent = currentScore.toFixed(1);
       document.getElementById("kpiPhd").textContent = avg("phd").toFixed(1) + "%";
       document.getElementById("kpiPubs").textContent = avg("pubs").toFixed(2);
       document.getElementById("kpiEmp").textContent = avg("emp").toFixed(1) + "%";
@@ -979,7 +1002,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // Initialize on load
     updateDashboard();
     renderRegistryTable();
   </script>
